@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حاسبة الضرائب الليبية</title>
+<meta name="claude:search" content="حاسبة تقديرية للضرائب في ليبيا: أرباح تجارية وصناعية ومهن حرة، ضريبة الشركات، وضريبة الدمغة على العقود. يدخل المستخدم الإيرادات والمصروفات فيظهر صافي الربح والضريبة.">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--fg:#172033;--mute:#5d6778;--line:#d6dce6;--acc:#1d5fa8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141c;--card:#1a202c;--fg:#e8ecf3;--mute:#9aa5b8;--line:#2e3748;--acc:#7db4f0;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10141c;--card:#1a202c;--fg:#e8ecf3;--mute:#9aa5b8;--line:#2e3748;--acc:#7db4f0;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.7 system-ui,Tahoma,sans-serif}
+main{max-width:520px;margin:auto;padding:16px}
+h1{font-size:1.35rem;margin:4px 0 12px}h2{font-size:1.05rem;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;margin-top:10px;color:var(--mute);font-size:.9rem}
+input,select{width:100%;padding:10px;font:inherit;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+.r{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.t{border-top:2px solid var(--acc);padding-top:8px;font-weight:bold;color:var(--acc)}
+small{color:var(--mute);display:block;margin-top:8px}
+button{width:100%;margin-top:12px;padding:10px;font:inherit;background:var(--acc);color:var(--card);border:0;border-radius:8px}
+@media print{main>:not(#doc){display:none}}
+</style></head><body><main>
+<h1>حاسبة الضرائب (ليبيا)</h1>
+<section><label>اسم الممول أو الشركة<input id="who"></label><label>السنة الضريبية<input id="yr" value="2026"></label></section>
+<section><h2>ضريبة الدخل على الأرباح</h2>
+<label>نوع النشاط<select id="type">
+<option value="15p">أرباح تجارية 15% (فرد / تشاركية)</option>
+<option value="10p">صناعة وحرف 10%</option>
+<option value="15f">مهن حرة 15%</option>
+<option value="20c">شركة 20%</option></select></label>
+<label>الإيرادات السنوية (د.ل)<input id="rev" inputmode="decimal" placeholder="0"></label>
+<label>المصروفات المعتمدة<input id="exp" inputmode="decimal" placeholder="0"></label>
+<label>خسائر مرحّلة من سنوات سابقة (حتى 5 سنوات)<input id="loss" inputmode="decimal" placeholder="0"></label>
+<div id="fam">
+<label>الحالة الاجتماعية<select id="st"><option value="1800">أعزب</option><option value="2400">متزوج أو يعول</option><option value="0">بدون إعفاء (استُعمل في دخل آخر)</option></select></label>
+<label>عدد الأطفال القصر (للمتزوج أو من يعول)<input id="kids" inputmode="numeric" placeholder="0"></label></div>
+<div class="r"><span>صافي الربح</span><b id="net"></b></div>
+<div class="r"><span>الإعفاء</span><b id="ex"></b></div>
+<div class="r"><span>الوعاء الضريبي</span><b id="base"></b></div>
+<div class="r t"><span>الضريبة المستحقة</span><b id="tax"></b></div>
+<div class="r"><span>طريقة السداد</span><b id="pay"></b></div>
+<div class="r"><span>الربح بعد الضريبة</span><b id="after"></b></div>
+<button id="b1">بيان مخالصة ضريبة الدخل</button>
+</section>
+<section><h2>أرباح تجارية على عقد (إيجار عقار وما شابهه)</h2>
+<label>قيمة العقد كاملة (د.ل)<input id="cv" inputmode="decimal" placeholder="0"></label>
+<label>نسبة الربح من قيمة العقد %<input id="cp" value="40" inputmode="decimal"></label>
+<label>نسبة دمغة العقد %<input id="cs" value="1" inputmode="decimal" placeholder="أدخل النسبة"></label>
+<div class="r"><span>الربح الخاضع</span><b id="cb"></b></div>
+<div class="r"><span>دمغة العقد</span><b id="cd"></b></div>
+<div class="r t"><span>ضريبة الأرباح التجارية 15%</span><b id="ct"></b></div>
+<button id="b3">بيان مخالصة العقد</button></section>
+<section><h2>ضريبة الدمغة</h2>
+<label>قيمة العقد أو المعاملة (د.ل)<input id="val" inputmode="decimal" placeholder="0"></label>
+<label>النسبة % (1 لعقود التوريد والمقاولة والنقل والخدمات)<input id="rate" inputmode="decimal" value="1"></label>
+<div class="r t"><span>الدمغة</span><b id="stamp"></b></div>
+<small>للمعاملات الأخرى غيّر النسبة حسب جدول الدمغة.</small>
+<button id="b2">بيان مخالصة ضريبة الدمغة</button>
+</section>
+<section id="doc" hidden></section>
+<small>نتيجة تقديرية حسب قانون ضرائب الدخل رقم 7 لسنة 2010، وقانون الدمغة رقم 12 لسنة 2004 وتعديله 8 لسنة 2010. لا تشمل ضريبة الجهاد (حُكم بعدم دستوريتها في 2025). للاعتماد الرسمي راجع محاسباً قانونياً أو مصلحة الضرائب.</small>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const num=i=>{const s=$(i).value.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[^\d.]/g,'');return parseFloat(s)||0};
+const f=n=>n.toLocaleString('en',{maximumFractionDigits:3})+' د.ل';
+function calc(){
+ const v=$('type').value,r=parseInt(v)/100,co=v.endsWith('c');
+ $('fam').hidden=co;
+ const net=num('rev')-num('exp'),after=Math.max(0,net-num('loss'));
+ const st=+$('st').value,ex=co||!st?0:st+(st==2400?300*Math.floor(num('kids')):0);
+ const base=Math.max(0,after-ex),tax=Math.ceil(base*r*2-1e-9)/2;
+ $('net').textContent=(net<0?'خسارة ':'')+f(Math.abs(net));
+ $('ex').textContent=f(ex);$('base').textContent=f(base);$('tax').textContent=f(tax);
+ $('pay').textContent=tax>100?'4 أقساط × '+f(tax/4):'دفعة واحدة';
+ $('after').textContent=f(net-tax);
+ $('stamp').textContent=f(Math.ceil(num('val')*num('rate')/100*2-1e-9)/2);
+}
+function doc(title,rows){
+ const d=$('doc');d.textContent='';
+ const add=(t,a,b)=>{const e=document.createElement(t);e.textContent=a;if(b!==undefined){e.textContent='';e.className='r';for(const x of [a,b]){const s=document.createElement('span');s.textContent=x;e.append(s)}}d.append(e)};
+ add('h2',title);
+ add('div','الممول',$('who').value||'................');
+ add('div','السنة الضريبية',$('yr').value);
+ rows.forEach(r=>add('div',r[0],r[1]));
+ const due=parseFloat(rows[rows.length-1][1].replace(/,/g,''))||0,m=Math.ceil(due*5/1000*2-1e-9)/2;
+ add('div','دمغة المخالصة (5 في الألف، مجبورة)',f(m));
+ add('div','الإجمالي',f(due+m));
+ add('div','رقم إيصال السداد','................');
+ add('div','تاريخ السداد','................');
+ add('small','بيان احتساب للمراجعة، وليس مخالصة رسمية ولا يثبت السداد. المخالصة تصدر من مصلحة الضرائب فقط.');
+ d.hidden=false;d.scrollIntoView({behavior:'smooth'});
+}
+const t=i=>$(i).textContent;
+$('b1').onclick=()=>doc('بيان ضريبة الدخل (غير رسمي)',[['النشاط',$('type').selectedOptions[0].text],['صافي الربح',t('net')],['الإعفاء',t('ex')],['الوعاء',t('base')],['الضريبة',t('tax')]]);
+$('b2').onclick=()=>doc('بيان ضريبة الدمغة (غير رسمي)',[['قيمة المعاملة',f(num('val'))],['النسبة',num('rate')+'%'],['الدمغة',t('stamp')]]);
+const up=n=>Math.ceil(n*2-1e-9)/2;
+function con(){const b=num('cv')*num('cp')/100;$('cb').textContent=f(b);$('cd').textContent=f(up(num('cv')*num('cs')/100));$('ct').textContent=f(up(b*0.15));}
+$('b3').onclick=()=>doc('بيان ضريبة العقد (غير رسمي)',[['قيمة العقد',f(num('cv'))],['نسبة الربح',num('cp')+'%'],['دمغة العقد',t('cd')],['ضريبة الأرباح التجارية',t('ct')]]);
+document.addEventListener('input',con);con();
+document.addEventListener('input',()=>{calc();$('doc').hidden=true});calc();
+</script></body></html>
